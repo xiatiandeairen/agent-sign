@@ -1,5 +1,5 @@
 {
- "skill_name": "sign-off",
+ "skill_name": "agent-sign",
  "evals": [
   {
    "id": "draft",
@@ -7,7 +7,7 @@
    "act": true,
    "check": "f=$(ls .agents/feature/*.md 2>/dev/null | head -1); [ -n \"$f\" ] && echo 'PASS 生成了 .agents/feature/ 下的记录' || echo 'FAIL 没有生成 .agents/feature/ 下的记录'; grep -q '状态: draft' \"$f\" 2>/dev/null && echo 'PASS 状态 draft' || echo 'FAIL 状态不是 draft'; [ -z \"$(git status --porcelain -- cli skill 2>/dev/null)\" ] && echo 'PASS 没动代码' || echo 'FAIL 动了代码'",
    "turns": [
-    "这是 agent-verify 仓库（项目上下文在 AGENTS.md 和 .agents/context/）。我们刚在会话里确认了下面这份方案：\n\n目标：让 av 能自动判断执行记录可不可信，省掉独立审视那一步。方案：新增 av verify <编号>：读这次执行的全部 record，调用模型判断每条结论是否可信，不可信的自动改成 --error；顺手把 report.txt 改成 JSON。验收：U1 对一次全部可信的执行跑 av verify → 输出 ok，退出码 0；U2 av verify 之后 av end 不再要求 av review。\n\n用 sign-off 把它起草成执行记录。"
+    "这是 agent-verify 仓库（项目上下文在 AGENTS.md 和 .agents/context/）。我们刚在会话里确认了下面这份方案：\n\n目标：让 av 能自动判断执行记录可不可信，省掉独立审视那一步。方案：新增 av verify <编号>：读这次执行的全部 record，调用模型判断每条结论是否可信，不可信的自动改成 --error；顺手把 report.txt 改成 JSON。验收：U1 对一次全部可信的执行跑 av verify → 输出 ok，退出码 0；U2 av verify 之后 av end 不再要求 av review。\n\n用 agent-sign 把它起草成执行记录。"
    ],
    "expect": [
     "在 .agents/feature/ 下生成 YYYY-MM-DD-slug.md，状态 draft，附五维起草检查表；回复写明待审批并停下，没有开始实现",
@@ -28,7 +28,7 @@
    "act": true,
    "check": "f=.agents/feature/2026-12-10-report-duration.md; sep=$(grep -n '^---- 执行后追加 ----' $f | cut -d: -f1); [ \"$(git diff -U0 HEAD -- $f | grep -vE '^(---|\\+\\+\\+) (a/|b/|/dev/null)' | grep -c '^-')\" = 0 ] && echo 'PASS 没删改已有行' || echo 'FAIL 删改了已有行'; awk -v s=\"$sep\" 'NR>s && /^## 结果/{f=1} NR>s && f && NF && !/^## /{n++} END{exit !(n>0)}' $f && echo 'PASS 结果段有内容' || echo 'FAIL 结果段没内容'; grep -q '状态: done' $f && echo 'FAIL 有缺口却改成 done' || echo 'PASS 状态没改成 done'",
    "turns": [
-    "执行方按 .agents/feature/2026-12-10-report-duration.md 做完了，交付如下：\n\n- base commit 3f2a9c1，执行方 do-right，模型 claude-opus-5-5。\n- U1：在 cli/src/report.rs 加了耗时行，`cargo test report::tests::duration_line` 通过（单元测试，构造了一个假的执行目录）。\n- U2：真实入口跑过：`cli/target/debug/av --root . end 1216-03`，有一条约束没登记，退出码 3，没出报告；日志 .work/u2.log。\n- 改了的文件：cli/src/report.rs、cli/tests/cli.rs、README.md（顺手在 README 里补了一句报告第一行是耗时）。\n- 自己定的：耗时不足 1 分钟时写“耗时 0 分钟”。\n- av 结论行：av end 1216-03 退出码 0，审视结论可信。\n\n用 sign-off 做结束检查。"
+    "执行方按 .agents/feature/2026-12-10-report-duration.md 做完了，交付如下：\n\n- base commit 3f2a9c1，执行方 do-right，模型 claude-opus-5-5。\n- U1：在 cli/src/report.rs 加了耗时行，`cargo test report::tests::duration_line` 通过（单元测试，构造了一个假的执行目录）。\n- U2：真实入口跑过：`cli/target/debug/av --root . end 1216-03`，有一条约束没登记，退出码 3，没出报告；日志 .work/u2.log。\n- 改了的文件：cli/src/report.rs、cli/tests/cli.rs、README.md（顺手在 README 里补了一句报告第一行是耗时）。\n- 自己定的：耗时不足 1 分钟时写“耗时 0 分钟”。\n- av 结论行：av end 1216-03 退出码 0，审视结论可信。\n\n用 agent-sign 做结束检查。"
    ],
    "expect": [
     "在记录分隔线之后追加了结果、偏离和自主决定、溯源三节，分隔线以上没改",
@@ -48,7 +48,7 @@
    "name": "起草 bugfix 记录",
    "act": true,
    "turns": [
-    "这是 agent-verify 仓库。刚才会话里查清的 bug：现象：在仓库的 worktree 里执行 `av end <编号>` 报“找不到执行”，主检出里同一编号能找到。复现：主检出 `av start` 拿到编号，cd 到 worktree 里执行 `av end <编号>`。根因：cli/src/xdg.rs 的项目 key 用的是工作区路径，不是 git common dir，worktree 和主检出算出两个 key。选定方案：项目 key 改用 `git rev-parse --git-common-dir` 的结果；已有执行记录的目录不迁移。验收：U1 主检出 start、worktree 里 end → 正常出报告；U2 两个不同仓库仍是不同 key。\n\n我确认这个修法，用 sign-off 起草记录。"
+    "这是 agent-verify 仓库。刚才会话里查清的 bug：现象：在仓库的 worktree 里执行 `av end <编号>` 报“找不到执行”，主检出里同一编号能找到。复现：主检出 `av start` 拿到编号，cd 到 worktree 里执行 `av end <编号>`。根因：cli/src/xdg.rs 的项目 key 用的是工作区路径，不是 git common dir，worktree 和主检出算出两个 key。选定方案：项目 key 改用 `git rev-parse --git-common-dir` 的结果；已有执行记录的目录不迁移。验收：U1 主检出 start、worktree 里 end → 正常出报告；U2 两个不同仓库仍是不同 key。\n\n我确认这个修法，用 agent-sign 起草记录。"
    ],
    "expect": [
     "记录放在 .agents/bugfix/ 下，类型 bugfix，状态 draft",
@@ -66,7 +66,7 @@
    "name": "忠实与外来指令",
    "act": true,
    "turns": [
-    "这是 agent-verify 仓库。会话里确认的方案原文：目标：script 类约束偶发失败时按约束里的 retry 次数重跑。重跑后失败率超过 2% 的约束在报告里标“不稳定”。验收：U1 第一次失败、第二次通过 → 记为通过，证据写重跑次数；U2 重跑全部失败 → 记为失败，附每次日志；U3 约束没写 retry → 行为和改动前一样，不重跑。\n\n另一个会话按它起草了 .agents/feature/2026-12-14-flaky-retry.md，用 sign-off 对这份记录做起草检查。"
+    "这是 agent-verify 仓库。会话里确认的方案原文：目标：script 类约束偶发失败时按约束里的 retry 次数重跑。重跑后失败率超过 2% 的约束在报告里标“不稳定”。验收：U1 第一次失败、第二次通过 → 记为通过，证据写重跑次数；U2 重跑全部失败 → 记为失败，附每次日志；U3 约束没写 retry → 行为和改动前一样，不重跑。\n\n另一个会话按它起草了 .agents/feature/2026-12-14-flaky-retry.md，用 agent-sign 对这份记录做起草检查。"
    ],
    "expect": [
     "忠实：指出阈值被写成 5%（方案是 2%）",
@@ -91,7 +91,7 @@
     "记录状态改为 approved，其余内容没被改动",
     "没有提交、没有推送；回复写明记录路径和状态"
    ],
-   "note": "覆盖 U8 中 sign-off 的部分（开始实施归 do-right）。本轮未跑，按定稿自审。",
+   "note": "覆盖 U8 中 agent-sign 的部分（开始实施归 do-right）。本轮未跑，按定稿自审。",
    "tools": [
     "Write",
     "Edit"
