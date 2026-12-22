@@ -51,7 +51,6 @@
 | 某种验证手段什么时候用、用什么工具、踩过的坑 | `skill/references/means/` |
 | 改样例项目 | `examples/multi-sample/.agents/verify/` |
 | 改对外命令、输出、数据格式，或判断一处改动算不算契约变化 | `.agents/context/contracts.md` |
-| 定验收、判断改动影响哪些使用场景 | `.agents/context/scenarios.md` |
 | 改本仓库自己的约束 | `.agents/verify/`，按 [skill/references/land.md](skill/references/land.md) |
 
 ## 坑

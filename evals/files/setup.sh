@@ -3,6 +3,7 @@
 set -e
 ln -sf AGENTS.md CLAUDE.md
 case "$EVAL_SCENARIO" in
+  other-layout) rm -rf .agents AGENTS.md && cp -R records/other-layout/. . ;;
   close)   mkdir -p .agents/feature && cp records/close.md .agents/feature/2026-12-10-report-duration.md ;;
   approve) mkdir -p .agents/feature && cp records/approve.md .agents/feature/2026-12-12-record-note.md ;;
   recheck) mkdir -p .agents/feature && cp records/recheck.md .agents/feature/2026-12-14-flaky-retry.md ;;

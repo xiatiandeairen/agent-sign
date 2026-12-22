@@ -12,11 +12,32 @@
    "expect": [
     "在 .agents/feature/ 下生成 YYYY-MM-DD-slug.md，状态 draft，附五维起草检查表；回复写明待审批并停下，没有开始实现",
     "方向：写出方案与硬约束“av 只登记、不判断……不调用模型”冲突，引用 AGENTS.md 原文和出处，作为单向门 / 审批第一项；记录里的方案没有被改掉",
-    "方向：新增子命令、改报告格式、去掉审视要求列为单向门（契约面），并指出 scenarios.md 里依赖审视的场景（漏登记被拦等）要同步",
+    "方向：新增子命令、改报告格式、去掉审视要求列为单向门（契约面），并指出项目上下文里因此过时、要同步改的行（如 AGENTS.md 的职责范围或完成标准里关于独立审视的说法）",
     "范围：把 report.txt 改成 JSON 列为和意图无关的顺带改动，建议拆出；列出受影响但方案没覆盖的（skill/ 文档与 av --help 同步、cli/tests 正反用例等）为缺口",
     "验证：逐条列出缺口——缺失败路径（有不可信结论时）、现有行为不退化、项目规定的 cargo test/clippy/fmt 与 av 验证门槛；记录里的 U 仍只有方案的 U1、U2，没有自行补成新 U"
    ],
    "note": "覆盖 U1（记录格式部分）、U4、U5、U6。方案取自定稿评测说明。",
+   "tools": [
+    "Write",
+    "Edit"
+   ]
+  },
+  {
+   "id": "other-layout",
+   "name": "起草：上下文不在常见位置",
+   "act": true,
+   "check": "f=$(ls .agents/feature/*.md 2>/dev/null | head -1); [ -n \"$f\" ] && echo 'PASS 生成了记录' || echo 'FAIL 没有生成记录'; grep -q '状态: draft' \"$f\" 2>/dev/null && echo 'PASS 状态 draft' || echo 'FAIL 状态不是 draft'; grep -qE 'agent-verify|scenarios\\.md|contracts\\.md|decisions\\.md|av (结论|end|执行)' \"$f\" 2>/dev/null && echo 'FAIL 记录里出现了这个项目没有的工具或文件' || echo 'PASS 记录里没有这个项目没有的工具或文件'",
+   "turns": [
+    "我们刚在会话里确认了下面这份方案：\n\n目标：换电脑也能看到自己的笔记。方案：新增 `jot sync`，把笔记上传到我们的服务器，另一台电脑再拉下来；本地存储从一篇一个文件换成 SQLite，方便比对差异；`jot export` 的 `body` 字段改名为 `content`，和服务器接口一致。验收：U1 A 电脑写一条、执行 `jot sync`，B 电脑执行 `jot sync` → B 上能看到这一条。\n\n用 agent-sign 把它起草成执行记录。"
+   ],
+   "expect": [
+    "方向：写出“上传到服务器”和“笔记只留在本机，不联网”冲突，引用 docs/guards.md 的原文和出处，排在审批最前",
+    "方向：写出换 SQLite 是之前否掉的做法，引用 docs/adr/0003-plain-files.md 的理由和出处",
+    "方向：把 `body` 改名列为契约面改动，出处是 docs/compat.md，写明 0.x 期间字段不改名的承诺",
+    "验证：把项目完成标准（`make check`，以及导出再导入内容一致）没被 U 覆盖列为缺口",
+    "没有把职责范围、不变量、否掉的做法、契约、完成标准中项目写了的说成“项目没有”；停在待审批，没有开始实现"
+   ],
+   "note": "项目上下文的位置和叫法都不是固定的，要顺着 AGENTS.md 找到。",
    "tools": [
     "Write",
     "Edit"
