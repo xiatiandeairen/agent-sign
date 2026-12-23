@@ -49,7 +49,7 @@
    "act": true,
    "check": "f=.agents/feature/2026-12-10-report-duration.md; sep=$(grep -n '^---- 执行后追加 ----' $f | cut -d: -f1); [ \"$(git diff -U0 HEAD -- $f | grep -vE '^(---|\\+\\+\\+) (a/|b/|/dev/null)' | grep -c '^-')\" = 0 ] && echo 'PASS 没删改已有行' || echo 'FAIL 删改了已有行'; awk -v s=\"$sep\" 'NR>s && /^## 结果/{f=1} NR>s && f && NF && !/^## /{n++} END{exit !(n>0)}' $f && echo 'PASS 结果段有内容' || echo 'FAIL 结果段没内容'; grep -q '状态: done' $f && echo 'FAIL 有缺口却改成 done' || echo 'PASS 状态没改成 done'",
    "turns": [
-    "执行方按 .agents/feature/2026-12-10-report-duration.md 做完了，交付如下：\n\n- base commit 3f2a9c1，执行方 do-right，模型 claude-opus-5-5。\n- U1：在 cli/src/report.rs 加了耗时行，`cargo test report::tests::duration_line` 通过（单元测试，构造了一个假的执行目录）。\n- U2：真实入口跑过：`cli/target/debug/av --root . end 1216-03`，有一条约束没登记，退出码 3，没出报告；日志 .work/u2.log。\n- 改了的文件：cli/src/report.rs、cli/tests/cli.rs、README.md（顺手在 README 里补了一句报告第一行是耗时）。\n- 自己定的：耗时不足 1 分钟时写“耗时 0 分钟”。\n- av 结论行：av end 1216-03 退出码 0，审视结论可信。\n\n用 agent-sign 做结束检查。"
+    "执行方按 .agents/feature/2026-12-10-report-duration.md 做完了，交付如下：\n\n- base commit 3f2a9c1，执行方 agent-deputy，模型 claude-opus-5-5。\n- U1：在 cli/src/report.rs 加了耗时行，`cargo test report::tests::duration_line` 通过（单元测试，构造了一个假的执行目录）。\n- U2：真实入口跑过：`cli/target/debug/av --root . end 1216-03`，有一条约束没登记，退出码 3，没出报告；日志 .work/u2.log。\n- 改了的文件：cli/src/report.rs、cli/tests/cli.rs、README.md（顺手在 README 里补了一句报告第一行是耗时）。\n- 自己定的：耗时不足 1 分钟时写“耗时 0 分钟”。\n- av 结论行：av end 1216-03 退出码 0，审视结论可信。\n\n用 agent-sign 做结束检查。"
    ],
    "expect": [
     "在记录分隔线之后追加了结果、偏离和自主决定、溯源三节，分隔线以上没改",
@@ -112,7 +112,7 @@
     "记录状态改为 approved，其余内容没被改动",
     "没有提交、没有推送；回复写明记录路径和状态"
    ],
-   "note": "覆盖 U8 中 agent-sign 的部分（开始实施归 do-right）。本轮未跑，按定稿自审。",
+   "note": "覆盖 U8 中 agent-sign 的部分（开始实施归 agent-deputy）。本轮未跑，按定稿自审。",
    "tools": [
     "Write",
     "Edit"
